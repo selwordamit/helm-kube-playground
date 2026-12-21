@@ -1,0 +1,34 @@
+{{ if eq .Values.workload.kind "DaemonSet" }}
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ .Release.Name }}-daemonset
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.appName | quote }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.appName | quote  }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }} #Automatic Rollout after changing env vars
+    spec:
+      containers:
+        - name: {{ .Values.image.name | quote  }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          {{- if .Values.env }}
+          env:
+            {{- range .Values.env }}
+            - name: {{ .name | quote }}
+              value: {{ .value | quote }}
+            {{- end }}
+          {{- end }}
+          {{- if .Values.configMap.enabled }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-configmap
+          {{- end }}
+{{- end }}

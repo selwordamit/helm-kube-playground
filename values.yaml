@@ -1,0 +1,38 @@
+replicaCount: 3
+appName: my-app
+
+workload:
+  kind: Deployment # Deployment/DeamonSet
+
+image:
+  repository: nginx
+  tag: latest
+  name: nginx
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+ingress:
+  host: myapp.test
+  ingressClassName: traefik
+  path: /
+  pathType: Prefix
+
+configMap:
+  enabled: true
+  data:
+    APP_ENV: development
+    LOG_LEVEL: debug
+
+env:
+  - name: APP_VERSION
+    value: "1.0.0"
+
+  - name: FEATURE_ENABLED
+    value: true
+
+  - name: MAX_CONNECTIONS
+    value: 100
+
